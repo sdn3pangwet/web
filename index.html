@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Portal Layanan - SD Negeri 3 Panguragan Wetan</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      color: #1e293b;
+      /* Latar belakang geometris modern bernuansa Merah-Putih-Biru SD */
+      background: linear-gradient(135deg, #f8fafc 0%, #f8fafc 38%, #991b1b 38.2%, #7f1d1d 100%);
+      position: relative;
+    }
+
+    /* Tombol Share di pojok kanan atas ala s.id */
+    .share-btn {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: none;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      z-index: 10;
+    }
+
+    .share-btn:hover {
+      transform: scale(1.08);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+    }
+
+    .container {
+      width: 100%;
+      max-width: 500px;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-radius: 24px;
+      padding: 36px 24px 28px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.22);
+      text-align: center;
+      border: 1px solid rgba(255, 255, 255, 0.6);
+    }
+
+    /* Lingkaran Logo Tut Wuri / Sekolah */
+    .logo-badge {
+      width: 82px;
+      height: 82px;
+      margin: 0 auto 16px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #dc2626, #991b1b);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 20px rgba(220, 38, 38, 0.35);
+      border: 4px solid #ffffff;
+    }
+
+    .school-title {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: #0f172a;
+      line-height: 1.3;
+      letter-spacing: -0.02em;
+    }
+
+    .school-subtitle {
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: #64748b;
+      margin-top: 6px;
+      margin-bottom: 28px;
+    }
+
+    .menu-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .menu-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      padding: 16px 20px;
+      border-radius: 12px;
+      text-decoration: none;
+      font-size: 0.95rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12);
+    }
+
+    .menu-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.18);
+      filter: brightness(1.05);
+    }
+
+    .menu-btn:active {
+      transform: translateY(0);
+    }
+
+    /* Variasi Warna Tema SD */
+    .btn-red {
+      background-color: #b91c1c; /* Merah Seragam SD */
+      color: #ffffff;
+    }
+
+    .btn-blue {
+      background-color: #0284c7; /* Biru Langit Tut Wuri */
+      color: #ffffff;
+    }
+
+    .btn-amber {
+      background-color: #f59e0b; /* Kuning Ceria / Prestasi */
+      color: #1e293b;
+    }
+	.btn-yellow {
+      background-color: #FFFF00; /* Kuning Ceria / Prestasi */
+      color: #1e293b;
+    }
+	.btn-black {
+      background-color: #000000; /* Kuning Ceria / Prestasi */
+      color: #ffffff;
+    }
+    .btn-green {
+      background-color: #15803d; /* Hijau Papan Tulis / Edukasi */
+      color: #ffffff;
+    }
+
+    .btn-navy {
+      background-color: #1e3a8a; /* Biru Tua Formal (E-Rapor) */
+      color: #ffffff;
+    }
+
+    .footer {
+      margin-top: 28px;
+      padding-top: 16px;
+      border-top: 1px solid #e2e8f0;
+      font-size: 0.78rem;
+      color: #64748b;
+    }
+
+    /* Notifikasi kecil saat tombol Share diklik */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      background: #0f172a;
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: 99px;
+      font-size: 0.85rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Tombol Bagikan Link -->
+  <button class="share-btn" onclick="salinLink()" title="Bagikan Halaman">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1e293b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="18" cy="5" r="3"></circle>
+      <circle cx="6" cy="12" r="3"></circle>
+      <circle cx="18" cy="19" r="3"></circle>
+      <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+      <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+    </svg>
+  </button>
+
+  <main class="container">
+    <!-- Ikon Sekolah -->
+    <div class="logo-badge">
+      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+        <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+      </svg>
+    </div>
+
+    <!-- Judul Sekolah -->
+    <h1 class="school-title">SD Negeri 3 Panguragan Wetan</h1>
+    <p class="school-subtitle">Portal Layanan Data & Sistem Informasi Sekolah</p>
+
+    <!-- Daftar Tombol Menu (Ganti tanda # pada href dengan link tujuan Anda) -->
+    <div class="menu-list">
+      <a href="#link-data-guru" target="_blank" rel="noopener" class="menu-btn btn-black">
+        Profil Sekolah
+      </a>
+	  <a href="#link-data-guru" target="_blank" rel="noopener" class="menu-btn btn-red">
+        Data Guru
+      </a>
+	<a href="#link-data-guru" target="_blank" rel="noopener" class="menu-btn btn-yellow">
+        Data Tendik
+      </a>
+
+      <a href="#link-data-siswa" target="_blank" rel="noopener" class="menu-btn btn-blue">
+        Data Siswa
+      </a>
+
+      <a href="#link-data-rombel" target="_blank" rel="noopener" class="menu-btn btn-amber">
+        Data Rombel
+      </a>
+
+      <a href="#link-data-sarpras" target="_blank" rel="noopener" class="menu-btn btn-green">
+        Data Sarpras
+      </a>
+
+      <a href="https://erapor.pangwet3.web.id/" rel="noopener" class="menu-btn btn-navy">
+        E-Rapor
+      </a>
+    </div>
+
+    <footer class="footer">
+      &copy; 2026 SD Negeri 3 Panguragan Wetan &bull; Kec. Panguragan, Kab. Cirebon
+    </footer>
+  </main>
+
+  <div id="toast" class="toast">Link portal berhasil disalin!</div>
+
+  <script>
+    function salinLink() {
+      navigator.clipboard.writeText(window.location.href).then(() => {
+        const toast = document.getElementById('toast');
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 2500);
+      });
+    }
+  </script>
+</body>
+</html>
