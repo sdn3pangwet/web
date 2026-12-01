@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Daftar & Detail Tendik - SD Negeri 3 Panguragan Wetan</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+      min-height: 100vh;
+      padding: 24px 16px;
+      color: #1e293b;
+    }
+
+    .wrapper {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+      color: #ffffff;
+    }
+
+    .top-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .page-title h1 {
+      font-size: 1.5rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .page-title p {
+      font-size: 0.875rem;
+      color: #cbd5e1;
+      margin-top: 2px;
+    }
+
+    .btn-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #ffffff;
+      color: #0f172a;
+      text-decoration: none;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 0.875rem;
+      font-weight: 700;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+      transition: transform 0.15s ease;
+    }
+
+    .btn-back:hover {
+      transform: translateY(-2px);
+    }
+
+    .btn-excel {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 10px 16px;
+      background: #15803d;
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.875rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+      transition: background 0.15s, transform 0.15s;
+    }
+
+    .btn-excel:hover {
+      background: #166534;
+      transform: translateY(-2px);
+    }
+
+    .btn-excel:disabled {
+      background: #64748b;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .grid-layout {
+      display: grid;
+      grid-template-columns: minmax(300px, 420px) 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 860px) {
+      .grid-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: #ffffff;
+      border-radius: 16px;
+      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.25);
+      overflow: hidden;
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 14px 16px;
+      background: #f8fafc;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .badge-count {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #475569;
+      background: #e2e8f0;
+      padding: 6px 10px;
+      border-radius: 8px;
+      white-space: nowrap;
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 8px 12px 8px 34px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.85rem;
+      outline: none;
+    }
+
+    .search-box input:focus {
+      border-color: #2b7bb9;
+    }
+
+    .search-box svg {
+      position: absolute;
+      left: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #64748b;
+    }
+
+    .btn-icon {
+      padding: 8px 10px;
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #334155;
+    }
+
+    .btn-icon:hover {
+      background: #f1f5f9;
+    }
+
+    .table-responsive {
+      max-height: 70vh;
+      overflow-y: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.875rem;
+    }
+
+    thead th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background-color: #2b7bb9;
+      color: #ffffff;
+      font-weight: 700;
+      text-transform: uppercase;
+      font-size: 0.78rem;
+      letter-spacing: 0.03em;
+      padding: 13px 16px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    thead th:hover {
+      background-color: #236699;
+    }
+
+    tbody tr.name-row {
+      border-bottom: 1px solid #cbd5e1;
+      background-color: #f1f5f9;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+
+    tbody tr.name-row:nth-child(even) {
+      background-color: #e2e8f0;
+    }
+
+    tbody tr.name-row:hover {
+      background-color: #bae6fd;
+    }
+
+    tbody tr.name-row.active {
+      background-color: #0284c7;
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    tbody tr.name-row td {
+      padding: 12px 16px;
+    }
+
+    .name-cell {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .name-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .user-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      background: #2b7bb9;
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    tbody tr.name-row.active .user-icon {
+      background: #ffffff;
+      color: #0284c7;
+    }
+
+    .detail-card {
+      padding: 22px;
+      min-height: 260px;
+    }
+
+    .detail-header {
+      padding-bottom: 16px;
+      margin-bottom: 18px;
+      border-bottom: 2px solid #e2e8f0;
+    }
+
+    .detail-title {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    .detail-subtitle {
+      font-size: 0.82rem;
+      color: #64748b;
+      margin-top: 3px;
+    }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 12px;
+    }
+
+    .detail-item {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    .detail-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #64748b;
+      margin-bottom: 4px;
+    }
+
+    .detail-value {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #0f172a;
+      word-break: break-word;
+    }
+
+    .empty-detail {
+      text-align: center;
+      padding: 48px 16px;
+      color: #64748b;
+      font-size: 0.9rem;
+    }
+
+    .status-msg {
+      padding: 36px 16px;
+      text-align: center;
+      color: #475569;
+      font-weight: 500;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="wrapper">
+    <div class="top-bar">
+      <div class="page-title">
+        <h1>Daftar Nama Tendik</h1>
+        <p>SD Negeri 3 Panguragan Wetan &bull; Klik nama untuk melihat detail</p>
+      </div>
+      <div class="top-actions">
+        <button class="btn-excel" id="btnDownloadAll" onclick="downloadAllExcel()" disabled>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          Download Excel (All)
+        </button>
+        <a href="index.html" class="btn-back">
+          &larr; Kembali ke Menu Utama
+        </a>
+      </div>
+    </div>
+
+    <div class="grid-layout">
+      <div class="card">
+        <div class="toolbar">
+          <div class="badge-count" id="rowCount">Memuat...</div>
+          <div class="search-box">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input type="text" id="searchInput" placeholder="Cari nama Tendik...">
+          </div>
+          <button class="btn-icon" onclick="muatData()" title="Muat Ulang Data">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <polyline points="23 4 23 10 17 10"></polyline>
+              <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+            </svg>
+          </button>
+        </div>
+
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th onclick="urutkanNama()">
+                  <span id="namaHeaderLabel">Nama Tendik</span> <span id="sortArrow">&#8597;</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody id="nameTableBody">
+              <tr><td class="status-msg">Mengambil data dari Google Sheets...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card detail-card" id="detailPanel">
+        <div class="empty-detail">
+          Pilih salah satu <strong>Nama Tendik</strong> pada tabel di sebelah kiri untuk menampilkan seluruh datanya.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQW4nVCFDLizUf_YlughIt6DkdfOX_1XbGs_dmNUMj0O-iQID44BEQR4ELrMHyyiA/pub?gid=2050161783&single=true&output=csv";
+
+    let headers = [];
+    let allRows = [];
+    let filteredRows = [];
+    let nameColIndex = 0;
+    let selectedOriginalIndex = null;
+    let sortAsc = true;
+
+    function isKolomNomor(colName) {
+      const bersih = (colName || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+      return bersih === "no" || bersih === "nomor" || bersih === "nourut" || bersih === "nomorurut";
+    }
+
+    async function muatData() {
+      const tbody = document.getElementById("nameTableBody");
+      const detailPanel = document.getElementById("detailPanel");
+      const btnAll = document.getElementById("btnDownloadAll");
+
+      tbody.innerHTML = '<tr><td class="status-msg">Sedang mengambil data terbaru...</td></tr>';
+      detailPanel.innerHTML = '<div class="empty-detail">Memuat data Tendik...</div>';
+      btnAll.disabled = true;
+
+      try {
+        const urlNoCache = `${SHEET_CSV_URL}&t=${Date.now()}`;
+        const response = await fetch(urlNoCache);
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`);
+        }
+        const csvText = await response.text();
+        const parsed = Papa.parse(csvText, { skipEmptyLines: true });
+        const data = parsed.data;
+
+        if (!data || data.length < 2) {
+          tbody.innerHTML = '<tr><td class="status-msg">Data kosong atau tidak terbaca.</td></tr>';
+          detailPanel.innerHTML = '<div class="empty-detail">Tidak ada data untuk ditampilkan.</div>';
+          return;
+        }
+
+        headers = data[0].map(h => (h || "").trim());
+        while (headers.length > 0 && headers[headers.length - 1] === "") {
+          headers.pop();
+        }
+
+        const foundNameIdx = headers.findIndex(h => h.toLowerCase().includes("nama"));
+        if (foundNameIdx !== -1) {
+          nameColIndex = foundNameIdx;
+        } else if (headers.length > 1 && isKolomNomor(headers[0])) {
+          nameColIndex = 1;
+        } else {
+          nameColIndex = 0;
+        }
+
+        document.getElementById("namaHeaderLabel").textContent = headers[nameColIndex] || "Nama Tendik";
+
+        allRows = data.slice(1)
+          .map((r, idx) => ({
+            row: headers.map((_, cIdx) => (r[cIdx] || "").trim()),
+            originalIndex: idx
+          }))
+          .filter(item => item.row.some(cell => cell !== ""));
+
+        filteredRows = [...allRows];
+        selectedOriginalIndex = null;
+
+        renderNameTable();
+        btnAll.disabled = filteredRows.length === 0;
+        detailPanel.innerHTML = '<div class="empty-detail">Klik salah satu <strong>Nama Tendik</strong> di tabel untuk melihat detail lengkapnya.</div>';
+      } catch (err) {
+        console.error(err);
+        tbody.innerHTML = `<tr><td class="status-msg">Gagal memuat data (${err.message}).</td></tr>`;
+        detailPanel.innerHTML = '<div class="empty-detail">Gagal mengambil data dari sumber CSV.</div>';
+      }
+    }
+
+    function renderNameTable() {
+      const tbody = document.getElementById("nameTableBody");
+      const countBadge = document.getElementById("rowCount");
+      const btnAll = document.getElementById("btnDownloadAll");
+
+      countBadge.textContent = `${filteredRows.length} Tendik`;
+      btnAll.disabled = filteredRows.length === 0;
+
+      if (filteredRows.length === 0) {
+        tbody.innerHTML = '<tr><td class="status-msg">Nama Tendik tidak ditemukan.</td></tr>';
+        return;
+      }
+
+      let html = "";
+      filteredRows.forEach(item => {
+        const nama = item.row[nameColIndex] || "(Tanpa Nama)";
+        const isActive = item.originalIndex === selectedOriginalIndex ? "active" : "";
+
+        html += `
+          <tr class="name-row ${isActive}" onclick="pilihTendik(${item.originalIndex})">
+            <td>
+              <div class="name-cell">
+                <div class="name-left">
+                  <span class="user-icon">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M12 12c2.7 0 5-2.3 5-5s-2.3-5-5-5-5 2.3-5 5 2.3 5 5 5zm0 2c-3.3 0-10 1.7-10 5v3h20v-3c0-3.3-6.7-5-10-5z"/>
+                    </svg>
+                  </span>
+                  <span>${escapeHtml(nama)}</span>
+                </div>
+                <span style="font-size:0.8rem; opacity:0.75;">&rsaquo;</span>
+              </div>
+            </td>
+          </tr>
+        `;
+      });
+
+      tbody.innerHTML = html;
+    }
+
+    function pilihTendik(originalIndex) {
+      selectedOriginalIndex = originalIndex;
+      renderNameTable();
+
+      const item = allRows.find(d => d.originalIndex === originalIndex);
+      if (!item) return;
+
+      const detailPanel = document.getElementById("detailPanel");
+      const namaUtama = item.row[nameColIndex] || "Detail Tendik";
+
+      let itemsHtml = "";
+      let visibleCount = 0;
+
+      headers.forEach((col, idx) => {
+        if (isKolomNomor(col)) return; // Sembunyikan kolom NO / NOMOR di detail
+        visibleCount++;
+        const label = col || `Kolom ${idx + 1}`;
+        const val = item.row[idx] || "-";
+        itemsHtml += `
+          <div class="detail-item">
+            <div class="detail-label">${escapeHtml(label)}</div>
+            <div class="detail-value">${escapeHtml(val)}</div>
+          </div>
+        `;
+      });
+
+      detailPanel.innerHTML = `
+        <div class="detail-header">
+          <div class="detail-title">${escapeHtml(namaUtama)}</div>
+          <div class="detail-subtitle">SD Negeri 3 Panguragan Wetan &bull; ${visibleCount} Kolom Detail</div>
+        </div>
+        <div class="detail-grid">
+          ${itemsHtml}
+        </div>
+      `;
+
+      if (window.innerWidth <= 860) {
+        detailPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+    }
+
+    function urutkanNama() {
+      sortAsc = !sortAsc;
+      document.getElementById("sortArrow").innerHTML = sortAsc ? "&#8593;" : "&#8595;";
+
+      filteredRows.sort((a, b) => {
+        const valA = (a.row[nameColIndex] || "").toLowerCase();
+        const valB = (b.row[nameColIndex] || "").toLowerCase();
+        return sortAsc
+          ? valA.localeCompare(valB, "id", { numeric: true })
+          : valB.localeCompare(valA, "id", { numeric: true });
+      });
+
+      renderNameTable();
+    }
+
+    document.getElementById("searchInput").addEventListener("input", function(e) {
+      const q = e.target.value.toLowerCase().trim();
+      filteredRows = allRows.filter(item => {
+        const nama = (item.row[nameColIndex] || "").toLowerCase();
+        return nama.includes(q);
+      });
+      renderNameTable();
+    });
+
+    function downloadAllExcel() {
+      if (filteredRows.length === 0) return;
+
+      const rowsToExport = filteredRows.map(item => item.row);
+      const wsData = [headers, ...rowsToExport];
+      const ws = XLSX.utils.aoa_to_sheet(wsData);
+
+      ws["!cols"] = headers.map((header, colIdx) => {
+        let maxLen = (header || "").length;
+        rowsToExport.forEach(r => {
+          const len = (r[colIdx] || "").toString().length;
+          if (len > maxLen) maxLen = len;
+        });
+        return { wch: Math.min(maxLen + 4, 45) };
+      });
+
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Data Tendik");
+
+      const tanggal = new Date().toISOString().slice(0, 10);
+      XLSX.writeFile(wb, `Data_Tendik_SDN3_Panguragan_Wetan_${tanggal}.xlsx`);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    muatData();
+  </script>
+</body>
+</html>
