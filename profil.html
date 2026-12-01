@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Profil Sekolah - SD Negeri 3 Panguragan Wetan</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+      min-height: 100vh;
+      padding: 24px 16px;
+      color: #1e293b;
+    }
+
+    .wrapper {
+      max-width: 1160px;
+      margin: 0 auto;
+    }
+
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 20px;
+      color: #ffffff;
+    }
+
+    .brand-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .school-emblem {
+      width: 54px;
+      height: 54px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #dc2626, #991b1b);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      flex-shrink: 0;
+    }
+
+    .page-title h1 {
+      font-size: 1.4rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+    }
+
+    .page-title p {
+      font-size: 0.85rem;
+      color: #cbd5e1;
+      margin-top: 4px;
+    }
+
+    .btn-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #ffffff;
+      color: #0f172a;
+      text-decoration: none;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+      transition: transform 0.15s ease;
+    }
+
+    .btn-back:hover {
+      transform: translateY(-2px);
+    }
+
+    .main-card {
+      background: #ffffff;
+      border-radius: 16px;
+      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.25);
+      overflow: hidden;
+    }
+
+    .tabs-bar {
+      display: flex;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      background: #f8fafc;
+      border-bottom: 1px solid #e2e8f0;
+      padding: 10px 14px 0;
+      gap: 6px;
+    }
+
+    .tab-btn {
+      position: relative;
+      z-index: 2;
+      padding: 12px 18px;
+      background: transparent;
+      border: none;
+      border-bottom: 3px solid transparent;
+      font-family: inherit;
+      font-size: 0.875rem;
+      font-weight: 700;
+      color: #475569;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 0.15s, border-color 0.15s;
+    }
+
+    .tab-btn:hover {
+      color: #0f172a;
+    }
+
+    .tab-btn.active {
+      color: #2b7bb9;
+      border-bottom-color: #2b7bb9;
+    }
+
+    .tab-content {
+      padding: 22px;
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    .section-heading {
+      font-size: 1rem;
+      font-weight: 800;
+      color: #0f172a;
+      margin: 22px 0 12px;
+      padding-bottom: 6px;
+      border-bottom: 2px solid #e2e8f0;
+    }
+
+    .section-heading:first-child {
+      margin-top: 0;
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 12px;
+    }
+
+    .info-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    .info-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: #64748b;
+      margin-bottom: 4px;
+    }
+
+    .info-val {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #0f172a;
+      word-break: break-word;
+    }
+
+    .table-responsive {
+      width: 100%;
+      overflow-x: auto;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      margin-top: 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.85rem;
+    }
+
+    thead th {
+      background-color: #2b7bb9;
+      color: #ffffff;
+      font-weight: 700;
+      text-transform: uppercase;
+      font-size: 0.75rem;
+      letter-spacing: 0.03em;
+      padding: 11px 14px;
+      border-right: 1px solid rgba(255, 255, 255, 0.18);
+      white-space: nowrap;
+    }
+
+    tbody tr {
+      border-bottom: 1px solid #cbd5e1;
+      background-color: #f8fafc;
+    }
+
+    tbody tr:nth-child(even) {
+      background-color: #e2e8f0;
+    }
+
+    tbody tr:hover {
+      background-color: #e0f2fe;
+    }
+
+    tbody td {
+      padding: 10px 14px;
+      border-right: 1px solid #cbd5e1;
+      color: #0f172a;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="wrapper">
+    <div class="top-bar">
+      <div class="brand-header">
+        <div class="school-emblem">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+            <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+          </svg>
+        </div>
+        <div class="page-title">
+          <h1>SD NEGERI 3 PANGURAGAN WETAN KECAMATAN PANGURAGAN</h1>
+          <p>NPSN: 20214541 &bull; Kec. Panguragan, Kab. Cirebon, Prov. Jawa Barat</p>
+        </div>
+      </div>
+
+      <a href="index.html" class="btn-back">
+        &larr; Kembali ke Menu Utama
+      </a>
+    </div>
+
+    <div class="main-card">
+      <div class="tabs-bar" role="tablist">
+        <button type="button" class="tab-btn active" data-tab="identitas">Identitas &amp; Legalitas</button>
+        <button type="button" class="tab-btn" data-tab="kontak">Kontak, BOS &amp; Periodik</button>
+        <button type="button" class="tab-btn" data-tab="sanitasi">Sanitasi &amp; UKS</button>
+      </div>
+
+      <!-- TAB 1: IDENTITAS & LEGALITAS -->
+      <div id="tab-identitas" class="tab-content active">
+        <div class="section-heading">1. Identitas Sekolah</div>
+        <div class="info-grid">
+          <div class="info-box"><div class="info-label">Nama Sekolah</div><div class="info-val">SD NEGERI 3 PANGURAGAN WETAN KECAMATAN PANGURAGAN</div></div>
+          <div class="info-box"><div class="info-label">NPSN</div><div class="info-val">20214541</div></div>
+          <div class="info-box"><div class="info-label">Jenjang Pendidikan</div><div class="info-val">SD</div></div>
+          <div class="info-box"><div class="info-label">Status Sekolah</div><div class="info-val">Negeri</div></div>
+          <div class="info-box"><div class="info-label">Alamat Sekolah</div><div class="info-val">Jl. Lapang Bola</div></div>
+          <div class="info-box"><div class="info-label">RT / RW</div><div class="info-val">10 / 5</div></div>
+          <div class="info-box"><div class="info-label">Kode Pos</div><div class="info-val">45163</div></div>
+          <div class="info-box"><div class="info-label">Kelurahan</div><div class="info-val">Panguragan Wetan</div></div>
+          <div class="info-box"><div class="info-label">Kecamatan</div><div class="info-val">Kec. Panguragan</div></div>
+          <div class="info-box"><div class="info-label">Kabupaten/Kota</div><div class="info-val">Kab. Cirebon</div></div>
+          <div class="info-box"><div class="info-label">Provinsi</div><div class="info-val">Prov. Jawa Barat</div></div>
+          <div class="info-box"><div class="info-label">Negara</div><div class="info-val">Indonesia</div></div>
+          <div class="info-box"><div class="info-label">Posisi Geografis (Lintang / Bujur)</div><div class="info-val">-6.6264 (Lintang) &bull; 108.4584 (Bujur)</div></div>
+        </div>
+
+        <div class="section-heading">2. Data Pelengkap &amp; Legalitas</div>
+        <div class="info-grid">
+          <div class="info-box"><div class="info-label">SK Pendirian Sekolah</div><div class="info-val">Nomor 79 Tahun 2024</div></div>
+          <div class="info-box"><div class="info-label">Tanggal SK Pendirian</div><div class="info-val">1979-01-01</div></div>
+          <div class="info-box"><div class="info-label">Status Kepemilikan</div><div class="info-val">Pemerintah Daerah</div></div>
+          <div class="info-box"><div class="info-label">SK Izin Operasional</div><div class="info-val">Nomor 79 Tahun 2024</div></div>
+          <div class="info-box"><div class="info-label">Tgl SK Izin Operasional</div><div class="info-val">1982-05-17</div></div>
+          <div class="info-box"><div class="info-label">Kebutuhan Khusus Dilayani</div><div class="info-val">-</div></div>
+          <div class="info-box"><div class="info-label">MBS</div><div class="info-val">Ya</div></div>
+          <div class="info-box"><div class="info-label">Iuran Tahunan</div><div class="info-val">0</div></div>
+          <div class="info-box"><div class="info-label">Iuran Bulanan</div><div class="info-val">0</div></div>
+          <div class="info-box"><div class="info-label">Nama Wajib Pajak</div><div class="info-val">SDN 3 PANGURAGAN WETAN</div></div>
+          <div class="info-box"><div class="info-label">NPWP</div><div class="info-val">002995595455000</div></div>
+        </div>
+      </div>
+
+      <!-- TAB 2: KONTAK, BOS & PERIODIK -->
+      <div id="tab-kontak" class="tab-content">
+        <div class="section-heading">3. Kontak Sekolah</div>
+        <div class="info-grid">
+          <div class="info-box"><div class="info-label">Nomor Telepon</div><div class="info-val">081807457866</div></div>
+          <div class="info-box"><div class="info-label">Nomor Fax</div><div class="info-val">0</div></div>
+          <div class="info-box"><div class="info-label">Email</div><div class="info-val">sdn3.pangwet@gmail.com</div></div>
+          <div class="info-box"><div class="info-label">Website</div><div class="info-val">http://</div></div>
+        </div>
+
+        <div class="section-heading">Data Rekening BOS</div>
+        <div class="info-grid">
+          <div class="info-box"><div class="info-label">Bersedia Menerima Bos?</div><div class="info-val">Ya</div></div>
+          <div class="info-box"><div class="info-label">Nomor Rekening</div><div class="info-val">0016920908100</div></div>
+          <div class="info-box"><div class="info-label">Nama Bank</div><div class="info-val">Bank Jabar banten</div></div>
+          <div class="info-box"><div class="info-label">Cabang KCP/Unit</div><div class="info-val">Arjawinangun</div></div>
+          <div class="info-box"><div class="info-label">Rekening Atas Nama</div><div class="info-val">BOS SDN 3 Panguragan Wetan</div></div>
+        </div>
+
+        <div class="section-heading">4. Data Periodik</div>
+        <div class="info-grid">
+          <div class="info-box"><div class="info-label">Waktu Penyelenggaraan</div><div class="info-val">Pagi/6 hari</div></div>
+          <div class="info-box"><div class="info-label">Sertifikasi ISO</div><div class="info-val">Belum Bersertifikat</div></div>
+          <div class="info-box"><div class="info-label">Sumber Listrik</div><div class="info-val">PLN</div></div>
+          <div class="info-box"><div class="info-label">Total Daya Listrik (watt)</div><div class="info-val">900</div></div>
+          <div class="info-box"><div class="info-label">Akses Internet</div><div class="info-val">Tyas Net</div></div>
+        </div>
+      </div>
+
+      <!-- TAB 3: SANITASI & UKS -->
+      <div id="tab-sanitasi" class="tab-content">
+        <div class="section-heading">5. Sanitasi - Sustainable Development Goals (SDG)</div>
+        <div class="info-grid">
+          <div class="info-box"><div class="info-label">Sumber air</div><div class="info-val">Ledeng/PAM</div></div>
+          <div class="info-box"><div class="info-label">Sumber air minum</div><div class="info-val">Tidak Ada</div></div>
+          <div class="info-box"><div class="info-label">Kecukupan air bersih</div><div class="info-val">Cukup sepanjang waktu</div></div>
+          <div class="info-box"><div class="info-label">Jamban fasilitas siswa berkebutuhan khusus</div><div class="info-val">Tidak</div></div>
+          <div class="info-box"><div class="info-label">Tipe jamban</div><div class="info-val">Leher angsa (toilet duduk/jongkok)</div></div>
+          <div class="info-box"><div class="info-label">Pembalut cadangan</div><div class="info-val">Tidak ada</div></div>
+          <div class="info-box"><div class="info-label">Cuci tangan berkelompok / minggu</div><div class="info-val">Tidak pernah</div></div>
+          <div class="info-box"><div class="info-label">Jumlah tempat cuci tangan</div><div class="info-val">0</div></div>
+          <div class="info-box"><div class="info-label">Jumlah tempat cuci tangan rusak</div><div class="info-val">0</div></div>
+          <div class="info-box"><div class="info-label">Sabun dan air mengalir pada tempat cuci tangan</div><div class="info-val">Ya</div></div>
+          <div class="info-box"><div class="info-label">Saluran pembuangan air limbah dari jamban</div><div class="info-val">Ada saluran pembuangan air limbah ke tangki septik atau IPAL</div></div>
+          <div class="info-box"><div class="info-label">Pengurasan tangki septik (3-5 tahun terakhir)</div><div class="info-val">Ya</div></div>
+        </div>
+
+        <div class="section-heading">Stratifikasi UKS &amp; Kondisi Jamban</div>
+        <div class="info-grid">
+          <div class="info-box"><div class="info-label">Selokan untuk menghindari genangan air</div><div class="info-val">Ya</div></div>
+          <div class="info-box"><div class="info-label">Tempat sampah di setiap ruang kelas</div><div class="info-val">Ya</div></div>
+          <div class="info-box"><div class="info-label">Tempat sampah tertutup di jamban perempuan</div><div class="info-val">Tidak</div></div>
+          <div class="info-box"><div class="info-label">Cermin di setiap unit jamban perempuan</div><div class="info-val">Tidak</div></div>
+          <div class="info-box"><div class="info-label">TPS tertutup</div><div class="info-val">Tidak</div></div>
+          <div class="info-box"><div class="info-label">Sampah dari TPS diangkut secara rutin</div><div class="info-val">Ya</div></div>
+          <div class="info-box"><div class="info-label">Perencanaan &amp; penganggaran sanitasi</div><div class="info-val">Ya</div></div>
+          <div class="info-box"><div class="info-label">Kegiatan rutin melibatkan siswa merawat sanitasi</div><div class="info-val">Tidak</div></div>
+          <div class="info-box"><div class="info-label">Kemitraan pihak luar untuk sanitasi</div><div class="info-val">Ada, dengan lembaga non-pemerintah (✓)</div></div>
+          <div class="info-box"><div class="info-label">Jumlah jamban dapat digunakan</div><div class="info-val">Laki-laki: 0 &bull; Perempuan: 0 &bull; Bersama: 0</div></div>
+          <div class="info-box"><div class="info-label">Jumlah jamban tidak dapat digunakan</div><div class="info-val">Laki-laki: 0 &bull; Perempuan: 0 &bull; Bersama: 0</div></div>
+        </div>
+
+        <div class="section-heading">Kegiatan dan Media Komunikasi, Informasi dan Edukasi (KIE) Sanitasi</div>
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th>No</th>
+                <th>Variabel</th>
+                <th>Sasaran / Media KIE</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>53</td><td>Cuci tangan pakai sabun</td><td>Guru &bull; Ruang Kelas &bull; Toilet &bull; Selasar &bull; Ruang UKS &bull; Kantin</td></tr>
+              <tr><td>54</td><td>Kebersihan dan kesehatan</td><td>Guru &bull; Ruang Kelas &bull; Toilet &bull; Selasar &bull; Ruang UKS &bull; Kantin</td></tr>
+              <tr><td>55</td><td>Pemeliharaan dan perawatan toilet</td><td>Guru &bull; Ruang Kelas &bull; Toilet &bull; Selasar &bull; Ruang UKS &bull; Kantin</td></tr>
+              <tr><td>56</td><td>Keamanan pangan</td><td>Guru &bull; Ruang Kelas &bull; Toilet &bull; Selasar &bull; Ruang UKS &bull; Kantin</td></tr>
+              <tr><td>57</td><td>Ayo minum air</td><td>Guru &bull; Ruang Kelas &bull; Toilet &bull; Selasar &bull; Ruang UKS &bull; Kantin</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", function() {
+        const tabKey = this.getAttribute("data-tab");
+        document.querySelectorAll(".tab-content").forEach(el => el.classList.remove("active"));
+        document.querySelectorAll(".tab-btn").forEach(el => el.classList.remove("active"));
+
+        const targetPanel = document.getElementById("tab-" + tabKey);
+        if (targetPanel) targetPanel.classList.add("active");
+        this.classList.add("active");
+      });
+    });
+  </script>
+</body>
+</html>
