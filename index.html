@@ -28,30 +28,6 @@
       position: relative;
     }
 
-    /* Tombol Share di pojok kanan atas ala s.id */
-    .share-btn {
-      position: fixed;
-      top: 20px;
-      right: 20px;
-      width: 44px;
-      height: 44px;
-      border-radius: 50%;
-      background: #ffffff;
-      border: none;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
-      z-index: 10;
-    }
-
-    .share-btn:hover {
-      transform: scale(1.08);
-      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
-    }
-
     .container {
       width: 100%;
       max-width: 500px;
@@ -79,6 +55,13 @@
       border: 4px solid #ffffff;
     }
 
+    .school-header {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: 26px;
+    }
+
     .school-title {
       font-size: 1.35rem;
       font-weight: 800;
@@ -91,8 +74,19 @@
       font-size: 0.875rem;
       font-weight: 500;
       color: #64748b;
-      margin-top: 6px;
-      margin-bottom: 28px;
+      margin-top: 4px;
+    }
+
+    .school-internal-note {
+      margin-top: 12px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #991b1b;
+      font-size: 0.78rem;
+      font-weight: 600;
+      line-height: 1.45;
     }
 
     .menu-list {
@@ -130,35 +124,44 @@
 
     /* Variasi Warna Tema SD */
     .btn-red {
-      background-color: #b91c1c; /* Merah Seragam SD */
+      background-color: #b91c1c;
       color: #ffffff;
     }
 
     .btn-blue {
-      background-color: #0284c7; /* Biru Langit Tut Wuri */
+      background-color: #0284c7;
       color: #ffffff;
     }
 
     .btn-amber {
-      background-color: #f59e0b; /* Kuning Ceria / Prestasi */
+      background-color: #f59e0b;
       color: #1e293b;
     }
-	.btn-yellow {
-      background-color: #FFFF00; /* Kuning Ceria / Prestasi */
+
+    .btn-yellow {
+      background-color: #ffff00;
       color: #1e293b;
     }
-	.btn-black {
-      background-color: #000000; /* Kuning Ceria / Prestasi */
+
+    .btn-black {
+      background-color: #000000;
       color: #ffffff;
     }
+
     .btn-green {
-      background-color: #15803d; /* Hijau Papan Tulis / Edukasi */
+      background-color: #15803d;
       color: #ffffff;
     }
 
     .btn-navy {
-      background-color: #1e3a8a; /* Biru Tua Formal (E-Rapor) */
+      background-color: #1e3a8a;
       color: #ffffff;
+    }
+
+    .btn-white {
+      background-color: #ffffff;
+      color: #0f172a;
+      border: 1.5px solid #cbd5e1;
     }
 
     .footer {
@@ -168,38 +171,9 @@
       font-size: 0.78rem;
       color: #64748b;
     }
-
-    /* Notifikasi kecil saat tombol Share diklik */
-    .toast {
-      position: fixed;
-      bottom: 24px;
-      background: #0f172a;
-      color: #ffffff;
-      padding: 10px 18px;
-      border-radius: 99px;
-      font-size: 0.85rem;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.3s ease;
-    }
-
-    .toast.show {
-      opacity: 1;
-    }
   </style>
 </head>
 <body>
-
-  <!-- Tombol Bagikan Link -->
-  <button class="share-btn" onclick="salinLink()" title="Bagikan Halaman">
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1e293b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-      <circle cx="18" cy="5" r="3"></circle>
-      <circle cx="6" cy="12" r="3"></circle>
-      <circle cx="18" cy="19" r="3"></circle>
-      <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
-      <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
-    </svg>
-  </button>
 
   <main class="container">
     <!-- Ikon Sekolah -->
@@ -211,43 +185,38 @@
     </div>
 
     <!-- Judul Sekolah -->
-<div class="school-header">
-  <h1 class="school-title">SD Negeri 3 Panguragan Wetan</h1>
-  <p class="school-subtitle">Portal Data &amp; Sistem Informasi Sekolah</p>
-  <p class="school-internal-note">
-    Khusus hanya untuk dilihat oleh pegawai pangwet3 jika sewaktu-waktu butuh data dari Dapodik. Mohon untuk tidak disalahgunakan
-  </p>
-</div>
+    <div class="school-header">
+      <h1 class="school-title">SD Negeri 3 Panguragan Wetan</h1>
+      <p class="school-subtitle">Portal Data &amp; Sistem Informasi Sekolah</p>
+      <p class="school-internal-note">
+        Khusus hanya untuk dilihat oleh pegawai pangwet3 jika sewaktu-waktu butuh data dari Dapodik. Mohon untuk tidak disalahgunakan
+      </p>
+    </div>
 
-    <!-- Daftar Tombol Menu (Ganti tanda # pada href dengan link tujuan Anda) -->
+    <!-- Daftar Tombol Menu -->
     <div class="menu-list">
       <a href="profil.html" rel="noopener" class="menu-btn btn-black">
         Profil Sekolah
       </a>
-	  <a href="guru.html" rel="noopener" class="menu-btn btn-red">
+      <a href="guru.html" rel="noopener" class="menu-btn btn-red">
         Data Guru
       </a>
-	<a href="tendik.html" rel="noopener" class="menu-btn btn-yellow">
+      <a href="tendik.html" rel="noopener" class="menu-btn btn-yellow">
         Data Tendik
       </a>
-
       <a href="siswa.html" rel="noopener" class="menu-btn btn-blue">
         Data Siswa
       </a>
-
       <a href="rombel.html" rel="noopener" class="menu-btn btn-amber">
         Data Rombel
       </a>
-
       <a href="sarpras.html" rel="noopener" class="menu-btn btn-green">
         Data Sarpras
       </a>
-
       <a href="https://erapor.pangwet3.web.id/" rel="noopener" class="menu-btn btn-navy">
         E-Rapor
       </a>
-
-		<a href="https://drive.google.com/drive/folders/1HPUjCzzk6BRw88t3jhlHrEoCDMBVJ2SJ?usp=sharing" rel="noopener" class="menu-btn btn-White">
+      <a href="https://drive.google.com/drive/folders/1HPUjCzzk6BRw88t3jhlHrEoCDMBVJ2SJ?usp=sharing" rel="noopener" class="menu-btn btn-white">
         Berkas Kepegawaian
       </a>
     </div>
@@ -257,16 +226,5 @@
     </footer>
   </main>
 
-  <div id="toast" class="toast">Link portal berhasil disalin!</div>
-
-  <script>
-    function salinLink() {
-      navigator.clipboard.writeText(window.location.href).then(() => {
-        const toast = document.getElementById('toast');
-        toast.classList.add('show');
-        setTimeout(() => toast.classList.remove('show'), 2500);
-      });
-    }
-  </script>
 </body>
 </html>
