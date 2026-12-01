@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Data Guru - SD Negeri 3 Panguragan Wetan</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- PapaParse untuk membaca CSV Google Sheets -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+  <!-- SheetJS (XLSX) untuk fitur Download Excel -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+      min-height: 100vh;
+      padding: 24px 16px;
+      color: #1e293b;
+    }
+
+    .wrapper {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    /* Bar Navigasi Atas */
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+      color: #ffffff;
+    }
+
+    .page-title h1 {
+      font-size: 1.5rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .page-title p {
+      font-size: 0.875rem;
+      color: #cbd5e1;
+      margin-top: 2px;
+    }
+
+    .btn-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #ffffff;
+      color: #0f172a;
+      text-decoration: none;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 0.875rem;
+      font-weight: 700;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+      transition: transform 0.15s ease;
+    }
+
+    .btn-back:hover {
+      transform: translateY(-2px);
+    }
+
+    /* Kartu Utama Tabel */
+    .table-card {
+      background: #ffffff;
+      border-radius: 16px;
+      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.25);
+      overflow: hidden;
+    }
+
+    /* Toolbar Search, Download Excel & Refresh */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 20px;
+      background: #f8fafc;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .badge-count {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #475569;
+      background: #e2e8f0;
+      padding: 7px 12px;
+      border-radius: 8px;
+    }
+
+    .toolbar-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+      justify-content: flex-end;
+    }
+
+    .search-box {
+      position: relative;
+      width: 100%;
+      max-width: 280px;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 9px 12px 9px 36px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.875rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .search-box input:focus {
+      border-color: #0284c7;
+    }
+
+    .search-box svg {
+      position: absolute;
+      left: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #64748b;
+    }
+
+    .btn-excel {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 14px;
+      background: #15803d;
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.15s;
+    }
+
+    .btn-excel:hover {
+      background: #166534;
+    }
+
+    .btn-excel:disabled {
+      background: #94a3b8;
+      cursor: not-allowed;
+    }
+
+    .btn-icon {
+      padding: 9px 11px;
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #334155;
+      transition: background 0.15s;
+    }
+
+    .btn-icon:hover {
+      background: #f1f5f9;
+    }
+
+    /* Area Tabel Responsif */
+    .table-responsive {
+      width: 100%;
+      overflow-x: auto;
+      max-height: 72vh;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.875rem;
+    }
+
+    thead th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background-color: #2b7bb9;
+      color: #ffffff;
+      font-weight: 700;
+      text-transform: uppercase;
+      font-size: 0.78rem;
+      letter-spacing: 0.03em;
+      padding: 14px 16px;
+      border-right: 1px solid rgba(255, 255, 255, 0.18);
+      cursor: pointer;
+      user-select: none;
+      white-space: nowrap;
+    }
+
+    thead th:hover {
+      background-color: #236699;
+    }
+
+    thead th .sort-icon {
+      margin-left: 6px;
+      opacity: 0.75;
+      font-size: 0.75rem;
+    }
+
+    tbody tr {
+      border-bottom: 1px solid #cbd5e1;
+      background-color: #e2e8f0;
+      transition: background-color 0.15s;
+    }
+
+    tbody tr:nth-child(even) {
+      background-color: #cbd5e1;
+    }
+
+    tbody tr:hover {
+      background-color: #bae6fd;
+    }
+
+    tbody td {
+      padding: 11px 16px;
+      border-right: 1px solid #94a3b8;
+      color: #0f172a;
+      white-space: nowrap;
+    }
+
+    .user-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      background: #2b7bb9;
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .status-msg {
+      padding: 40px 20px;
+      text-align: center;
+      color: #475569;
+      font-weight: 500;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="wrapper">
+    <!-- Header & Tombol Kembali -->
+    <div class="top-bar">
+      <div class="page-title">
+        <h1>Tabel Data Guru &amp; Tendik</h1>
+        <p>SD Negeri 3 Panguragan Wetan</p>
+      </div>
+      <a href="index.html" class="btn-back">
+        &larr; Kembali ke Menu Utama
+      </a>
+    </div>
+
+    <div class="table-card">
+      <!-- Toolbar Pencarian & Download -->
+      <div class="toolbar">
+        <div class="badge-count" id="rowCount">Memuat data...</div>
+        <div class="toolbar-right">
+          <div class="search-box">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input type="text" id="searchInput" placeholder="Cari data guru...">
+          </div>
+
+          <button class="btn-excel" id="btnDownloadExcel" onclick="downloadExcel()" disabled>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            Download Excel
+          </button>
+
+          <button class="btn-icon" onclick="muatData()" title="Muat Ulang Data">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <polyline points="23 4 23 10 17 10"></polyline>
+              <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Tabel -->
+      <div class="table-responsive">
+        <table id="guruTable">
+          <thead id="tableHead"></thead>
+          <tbody id="tableBody">
+            <tr><td class="status-msg">Sedang mengambil data dari Google Sheets...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTYendNa3lItgOHHnq_k1Z1KPWONFl6Z1BHhHV5vYtmnbXNWj3W4eT6C4wqNCoP5Q/pub?gid=1556506525&single=true&output=csv";
+
+    let headers = [];
+    let allRows = [];
+    let filteredRows = [];
+    let sortColIndex = -1;
+    let sortAsc = true;
+
+    async function muatData() {
+      const tbody = document.getElementById("tableBody");
+      const btnExcel = document.getElementById("btnDownloadExcel");
+      tbody.innerHTML = '<tr><td class="status-msg">Sedang mengambil data terbaru dari Google Sheets...</td></tr>';
+      btnExcel.disabled = true;
+
+      try {
+        // Menggunakan fetch() agar mengikuti redirect Google Sheets dengan aman
+        const urlNoCache = `${SHEET_CSV_URL}&t=${Date.now()}`;
+        const response = await fetch(urlNoCache);
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        const csvText = await response.text();
+
+        const results = Papa.parse(csvText, {
+          skipEmptyLines: true
+        });
+
+        const data = results.data;
+        if (!data || data.length < 2) {
+          tbody.innerHTML = '<tr><td class="status-msg">Data kosong atau tidak terbaca.</td></tr>';
+          return;
+        }
+
+        // Ambil baris pertama sebagai header, bersihkan kolom kosong di ujung kanan jika ada
+        headers = data[0].map(h => (h || "").trim());
+        while (headers.length > 0 && headers[headers.length - 1] === "") {
+          headers.pop();
+        }
+
+        allRows = data.slice(1).map(row => headers.map((_, idx) => (row[idx] || "").trim()));
+        filteredRows = [...allRows];
+
+        renderHeader();
+        renderRows();
+        btnExcel.disabled = false;
+      } catch (err) {
+        console.error("Detail Error:", err);
+        tbody.innerHTML = `<tr><td class="status-msg">Gagal memuat data (${err.message}). Coba muat ulang halaman atau cek koneksi internet.</td></tr>`;
+      }
+    }
+
+    function renderHeader() {
+      const thead = document.getElementById("tableHead");
+      let html = "<tr><th></th>";
+      headers.forEach((colName, index) => {
+        const label = colName || `Kolom ${index + 1}`;
+        html += `<th onclick="urutkanKolom(${index})">${label} <span class="sort-icon">&#8597;</span></th>`;
+      });
+      html += "</tr>";
+      thead.innerHTML = html;
+    }
+
+    function renderRows() {
+      const tbody = document.getElementById("tableBody");
+      const countBadge = document.getElementById("rowCount");
+
+      if (filteredRows.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="${headers.length + 1}" class="status-msg">Data tidak ditemukan.</td></tr>`;
+        countBadge.textContent = "0 Data ditampilkan";
+        return;
+      }
+
+      let html = "";
+      filteredRows.forEach(row => {
+        html += `<tr>
+          <td>
+            <span class="user-icon">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 12c2.7 0 5-2.3 5-5s-2.3-5-5-5-5 2.3-5 5 2.3 5 5 5zm0 2c-3.3 0-10 1.7-10 5v3h20v-3c0-3.3-6.7-5-10-5z"/>
+              </svg>
+            </span>
+          </td>`;
+
+        headers.forEach((_, idx) => {
+          html += `<td>${row[idx] || "-"}</td>`;
+        });
+        html += "</tr>";
+      });
+
+      tbody.innerHTML = html;
+      countBadge.textContent = `Total: ${filteredRows.length} Data`;
+    }
+
+    function urutkanKolom(colIndex) {
+      if (sortColIndex === colIndex) {
+        sortAsc = !sortAsc;
+      } else {
+        sortColIndex = colIndex;
+        sortAsc = true;
+      }
+
+      filteredRows.sort((a, b) => {
+        const valA = (a[colIndex] || "").toString().toLowerCase();
+        const valB = (b[colIndex] || "").toString().toLowerCase();
+        return sortAsc ? valA.localeCompare(valB, undefined, { numeric: true })
+                       : valB.localeCompare(valA, undefined, { numeric: true });
+      });
+
+      renderRows();
+    }
+
+    // Fitur Pencarian Real-Time
+    document.getElementById("searchInput").addEventListener("input", function(e) {
+      const keyword = e.target.value.toLowerCase();
+      filteredRows = allRows.filter(row =>
+        row.some(cell => (cell || "").toString().toLowerCase().includes(keyword))
+      );
+      renderRows();
+    });
+
+    // Fitur Download Excel (.xlsx)
+    function downloadExcel() {
+      if (filteredRows.length === 0) return;
+
+      // Gabungkan header dan baris data yang sedang tampil
+      const worksheetData = [headers, ...filteredRows];
+      const worksheet = XLSX.utils.aoa_to_sheet(worksheetData);
+
+      // Atur lebar kolom otomatis agar rapi saat dibuka di Excel
+      const colWidths = headers.map((header, colIdx) => {
+        let maxLen = header.length;
+        filteredRows.forEach(row => {
+          const cellLen = (row[colIdx] || "").toString().length;
+          if (cellLen > maxLen) maxLen = cellLen;
+        });
+        return { wch: Math.min(maxLen + 4, 45) };
+      });
+      worksheet["!cols"] = colWidths;
+
+      const workbook = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(workbook, worksheet, "Data Guru");
+
+      const tanggal = new Date().toISOString().slice(0, 10);
+      XLSX.writeFile(workbook, `Data_Guru_SDN3_Panguragan_Wetan_${tanggal}.xlsx`);
+    }
+
+    // Jalankan saat halaman dibuka
+    muatData();
+  </script>
+</body>
+</html>
