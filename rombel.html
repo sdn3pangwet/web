@@ -390,7 +390,7 @@
             <thead>
               <tr>
                 <th class="sortable" onclick="urutkanRombel()">
-                  Rombel <span id="rombelSortArrow">&#8597;</span>
+                  Rombel <span id="rombelSortArrow">&#8593;</span>
                 </th>
               </tr>
             </thead>
@@ -411,12 +411,8 @@
   </div>
 
   <script>
-    // =================================================================
-    // GANTI LINK CSV DI BAWAH INI DENGAN LINK CSV DATA SISWA ANDA:
-    // =================================================================
     const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRgHeaTrKU1rjnxKRGRPjMA03NuAr8woNU4OwFHzfCVjSwpaqA-tTvtjN612kEXrw/pub?gid=1078151132&single=true&output=csv";
 
-    // 8 kolom yang ditampilkan pada tabel siswa per rombel
     const TARGET_FIELDS = [
       { key: "nisn", label: "NISN", keywords: ["nisn"] },
       { key: "nama", label: "NAMA", keywords: ["nama siswa", "nama lengkap", "nama"] },
@@ -430,7 +426,7 @@
 
     let headers = [];
     let allStudents = [];
-    let rombelList = []; // { namaRombel, siswa: [...] }
+    let rombelList = [];
     let filteredRombelList = [];
     let selectedRombelName = null;
     let rombelSortAsc = true;
@@ -445,19 +441,27 @@
     function cariIndexKolom(headerList, keywords, usedIndices = new Set()) {
       const normalizedHeaders = headerList.map(h => normalizeCol(h));
 
-      // Prioritas 1: kecocokan persis
       for (const key of keywords) {
         const idx = normalizedHeaders.findIndex((nh, i) => !usedIndices.has(i) && nh === key);
         if (idx !== -1) return idx;
       }
 
-      // Prioritas 2: mengandung kata kunci
       for (const key of keywords) {
         const idx = normalizedHeaders.findIndex((nh, i) => !usedIndices.has(i) && nh.includes(key));
         if (idx !== -1) return idx;
       }
 
       return -1;
+    }
+
+    function sortRombelArray(list, ascending = true) {
+      return [...list].sort((a, b) => {
+        const cmp = a.namaRombel.localeCompare(b.namaRombel, "id", {
+          numeric: true,
+          sensitivity: "base"
+        });
+        return ascending ? cmp : -cmp;
+      });
     }
 
     async function muatData() {
@@ -513,7 +517,6 @@
           })
           .filter(item => item.cols.some(c => c !== "-"));
 
-        // Kelompokkan siswa berdasarkan rombel
         const mapRombel = new Map();
         allStudents.forEach(s => {
           if (!mapRombel.has(s.rombel)) {
@@ -522,10 +525,16 @@
           mapRombel.get(s.rombel).push(s.cols);
         });
 
-        rombelList = Array.from(mapRombel.entries()).map(([namaRombel, siswa]) => ({
-          namaRombel,
-          siswa
-        }));
+        rombelSortAsc = true;
+        document.getElementById("rombelSortArrow").innerHTML = "&#8593;";
+
+        rombelList = sortRombelArray(
+          Array.from(mapRombel.entries()).map(([namaRombel, siswa]) => ({
+            namaRombel,
+            siswa
+          })),
+          true
+        );
 
         filteredRombelList = [...rombelList];
         selectedRombelName = null;
@@ -675,7 +684,6 @@
     function filterSiswaRombel(val) {
       studentFilterText = val;
       renderRombelDetail();
-      // Kembalikan fokus input pencarian agar tetap nyaman mengetik
       const input = document.getElementById("searchStudentInRombel");
       if (input) {
         input.focus();
@@ -697,20 +705,16 @@
       rombelSortAsc = !rombelSortAsc;
       document.getElementById("rombelSortArrow").innerHTML = rombelSortAsc ? "&#8593;" : "&#8595;";
 
-      filteredRombelList.sort((a, b) =>
-        rombelSortAsc
-          ? a.namaRombel.localeCompare(b.namaRombel, "id", { numeric: true })
-          : b.namaRombel.localeCompare(a.namaRombel, "id", { numeric: true })
-      );
-
+      filteredRombelList = sortRombelArray(filteredRombelList, rombelSortAsc);
       renderRombelTable();
     }
 
     document.getElementById("searchRombelInput").addEventListener("input", function(e) {
       const q = e.target.value.toLowerCase().trim();
-      filteredRombelList = rombelList.filter(item =>
+      const matched = rombelList.filter(item =>
         item.namaRombel.toLowerCase().includes(q)
       );
+      filteredRombelList = sortRombelArray(matched, rombelSortAsc);
       renderRombelTable();
     });
 
